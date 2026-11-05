@@ -1,0 +1,6 @@
+.DS_Store
+**/build/
+**/lib/*.a
+bitmap/bitmap
+idx_lst/list.bin
+idx_lst/index.bin
