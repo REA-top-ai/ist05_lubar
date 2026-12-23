@@ -4,12 +4,12 @@
 
 using namespace std;
 
-struct HeaderBuffer // *
+struct HeaderBuffer
 {
     unsigned char data[54];
 };
 
-struct PixelBuffer // *
+struct PixelBuffer
 {
     unsigned char B;
     unsigned char G;
@@ -22,7 +22,7 @@ Bitmap::Bitmap(const char *path)
     height = 0;
     pixels = nullptr;
 
-    if (!Load(path)) // проверка создания объекта
+    if (!Load(path))
     {
         throw runtime_error("Не удалось загрузить");
     }
@@ -42,13 +42,13 @@ bool Bitmap::Load(const char *path)
         return false;
     }
 
-    HeaderBuffer *headers = new HeaderBuffer; // *
+    HeaderBuffer *headers = new HeaderBuffer;
 
-    file.read(reinterpret_cast<char *>(headers), sizeof(HeaderBuffer)); // *
+    file.read(reinterpret_cast<char *>(headers), sizeof(HeaderBuffer));
 
     if (!file || headers->data[0] != 'B' || headers->data[1] != 'M')
     {
-        delete headers; // *
+        delete headers;
         return false;
     }
 
@@ -57,7 +57,7 @@ bool Bitmap::Load(const char *path)
     width = *reinterpret_cast<int *>(&headers->data[18]);
     height = *reinterpret_cast<int *>(&headers->data[22]);
 
-    delete headers; // *
+    delete headers;
     headers = nullptr;
 
     if (!file || width <= 0 || height <= 0)
@@ -67,7 +67,7 @@ bool Bitmap::Load(const char *path)
         return false;
     }
 
-    file.seekg(dataOffset, ios::beg); // проверка перехода к пикселям
+    file.seekg(dataOffset, ios::beg);
 
     if (!file)
     {
@@ -77,7 +77,7 @@ bool Bitmap::Load(const char *path)
     }
 
     pixels = new Pixel[width * height];
-    PixelBuffer *buffer = new PixelBuffer; // *
+    PixelBuffer *buffer = new PixelBuffer;
 
     int padding = (4 - (width * 3) % 4) % 4;
 
@@ -88,12 +88,12 @@ bool Bitmap::Load(const char *path)
             int index = y * width + x;
 
             file.read(
-                reinterpret_cast<char *>(buffer), // *
+                reinterpret_cast<char *>(buffer),
                 sizeof(PixelBuffer));
 
             if (!file)
             {
-                delete buffer; // *
+                delete buffer;
                 delete[] pixels;
                 pixels = nullptr;
                 width = 0;
@@ -113,7 +113,7 @@ bool Bitmap::Load(const char *path)
 
         if (!file)
         {
-            delete buffer; // *
+            delete buffer;
             delete[] pixels;
             pixels = nullptr;
             width = 0;
@@ -123,14 +123,14 @@ bool Bitmap::Load(const char *path)
         }
     }
 
-    delete buffer; // *
+    delete buffer;
 
     return true;
 }
 
 Pixel Bitmap::GetPixel(int x, int y) const
 {
-    if (x < 0 || x >= width || y < 0 || y >= height) // проверка координат
+    if (x < 0 || x >= width || y < 0 || y >= height)
     {
         throw out_of_range("Координаты пикселя выходят за границы");
     }
